@@ -12,14 +12,14 @@ class SiteController extends Controller
     public function index()
     {
         return SiteResource::collection(
-            Site::with($this->relations())->orderBy('id')->get()
+            Site::with($this->relations())->whereNull('archived_at')->orderBy('id')->get()
         );
     }
 
     // GET /api/sites/{slug}   (404 automatically when the slug doesn't exist)
     public function show(string $slug)
     {
-        $site = Site::with($this->relations())->where('slug', $slug)->firstOrFail();
+        $site = Site::with($this->relations())->whereNull('archived_at')->where('slug', $slug)->firstOrFail();
 
         return new SiteResource($site);
     }

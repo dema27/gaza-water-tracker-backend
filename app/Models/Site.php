@@ -16,9 +16,11 @@ class Site extends Model
 
     protected function casts(): array
     {
+
         return [
             'avg_household_size' => 'float',
             'is_sample' => 'boolean',
+            'archived_at' => 'datetime',
         ];
     }
 
