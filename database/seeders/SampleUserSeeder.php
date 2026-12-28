@@ -12,6 +12,8 @@ class SampleUserSeeder extends Seeder
 {
     public function run(): void
     {
+         $password = config('sample.password') ?? (app()->isProduction() ? null : 'password');
+        abort_if($password === null, 500, 'Set SEED_PASSWORD first.');
         $orgId = Organization::first()?->id;
         $siteId = Site::where('slug', 'al-fajir')->value('id');
 
@@ -29,7 +31,7 @@ class SampleUserSeeder extends Seeder
             // forceFill: our own code may set role etc. A request form may not.
             $user->forceFill([
                 'name' => 'Sample '.$role,
-                'password' => 'password', // hashed automatically by the model cast
+                'password' => $password, // hashed automatically by the model cast
                 'role' => $role,
                 'organization_id' => $orgId,
                 'site_id' => $site,
