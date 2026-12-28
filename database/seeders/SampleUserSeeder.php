@@ -12,7 +12,7 @@ class SampleUserSeeder extends Seeder
 {
     public function run(): void
     {
-         $password = config('sample.password') ?? (app()->isProduction() ? null : 'password');
+        $password = config('sample.password') ?? (app()->isProduction() ? null : 'password');
         abort_if($password === null, 500, 'Set SEED_PASSWORD first.');
         $orgId = Organization::first()?->id;
         $siteId = Site::where('slug', 'al-fajir')->value('id');
@@ -27,6 +27,7 @@ class SampleUserSeeder extends Seeder
 
         foreach ($users as [$email, $role, $site, $approved]) {
             $user = User::firstOrNew(['email' => $email]);
+            if ($user->exists) continue; // never overwrite an existing account
 
             // forceFill: our own code may set role etc. A request form may not.
             $user->forceFill([
@@ -38,5 +39,8 @@ class SampleUserSeeder extends Seeder
                 'approved_at' => $approved ? now() : null,
             ])->save();
         }
+
+        // Gives the Approvals page a pending organization to show
+        Organization::firstOrCreate(['name' => 'Sample Pending Group (FAKE)'], ['type' => 'local_group']);
     }
 }

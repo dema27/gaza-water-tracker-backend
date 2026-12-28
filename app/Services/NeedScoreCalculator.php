@@ -29,7 +29,7 @@ class NeedScoreCalculator
             'shortfall' => $this->shortfall($deliveries['logged'], $deliveries['confirmed']),
         ];
 
-        $weights = config('scoring.weights');
+        $weights = \App\Models\ScoringWeight::current();
         $total = 0;
         $breakdown = [];
 

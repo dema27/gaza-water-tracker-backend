@@ -6,7 +6,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\AdminSiteController;
 use App\Http\Controllers\Api\AdminDeliveryController;
 use App\Http\Controllers\Api\AuditLogController;
-
+use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\WeightController;
 
 Route::get('/sites', [SiteController::class, 'index']);
 Route::get('/sites/{slug}', [SiteController::class, 'show']);
@@ -19,5 +20,9 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::get('/deliveries', [AdminDeliveryController::class, 'index']);
     Route::post('/deliveries/{id}/review', [AdminDeliveryController::class, 'review']);
     Route::get('/audit-log', [AuditLogController::class, 'index']);
+    Route::get('/approvals', [ApprovalController::class, 'index']);
+    Route::post('/approvals/{id}', [ApprovalController::class, 'decide']);
+    Route::get('/weights', [WeightController::class, 'show']);
+    Route::put('/weights', [WeightController::class, 'update']);
 });
 
