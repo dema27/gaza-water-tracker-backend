@@ -1,58 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 💧 GazaWaterTracker: Back End API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A REST API that ranks sites by their need for water support, handles sign-in, and powers the admin dashboard.
 
-## About Laravel
+**[Live demo](https://gaza-water-tracker.onrender.com)** · **[Front-end repository](https://github.com/dema27/gaza-water-tracker-frontend)**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> All data is fake sample data.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
+- **Language:** PHP 8.3
+- **Framework:** Laravel 13
+- **Authentication:** Laravel Sanctum (cookie sessions)
+- **Database:** MariaDB/MySQL locally, PostgreSQL online
+- **ORM:** Eloquent
+- **Deployment:** Docker on Render
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Prerequisites
+- PHP 8.3 with `zip`, `intl`, `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`
+- Composer
+- MySQL or MariaDB (for example through XAMPP)
 
-## Learning Laravel
+## Environment Variables
+Copy `.env.example` to `.env`. Never commit `.env`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Variable | Meaning |
+|---|---|
+| `APP_KEY` | Encryption key, made by `php artisan key:generate` |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Local database |
+| `DB_URL` | Database connection string (production) |
+| `FRONTEND_URL` | Address allowed by CORS |
+| `SANCTUM_STATEFUL_DOMAINS` | Domains that may use cookie login |
+| `SEED_PASSWORD` | Password for the sample accounts (required in production) |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Getting Started
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/dema27/gaza-water-tracker-backend.git
+cd gaza-water-tracker-backend
+composer install
+cp .env.example .env
+php artisan key:generate
+```
+Create an empty database, then set in `.env`:
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=gaza_water_tracker
+DB_USERNAME=root
+DB_PASSWORD=
+FRONTEND_URL=http://localhost:5173
+SANCTUM_STATEFUL_DOMAINS=localhost:5173
+```
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+The API runs at http://localhost:8000.
 
-php artisan boost:install
+## Database Management
+| Command | What it does |
+|---|---|
+| `php artisan migrate` | Runs new migrations |
+| `php artisan db:seed` | Adds missing sample data and accounts |
+| `php artisan migrate:fresh --seed` | **Deletes all data** and rebuilds it |
+
+## API Endpoints
+| Method and path | Access |
+|---|---|
+| `GET /api/sites` | Public |
+| `GET /api/sites/{slug}` | Public |
+| `GET /sanctum/csrf-cookie`, `POST /login` | Anyone (approved accounts can sign in) |
+| `POST /logout`, `GET /api/user` | Signed in |
+| `GET /api/admin/sites`, `PATCH /api/admin/sites/{slug}` | Admin |
+| `GET /api/admin/approvals`, `POST /api/admin/approvals/{id}` | Admin |
+| `GET /api/admin/deliveries`, `POST /api/admin/deliveries/{id}/review` | Admin |
+| `GET /api/admin/weights`, `PUT /api/admin/weights` | Admin |
+| `GET /api/admin/audit-log` | Admin |
+
+## Need Score
+`100 × (0.5·G + 0.2·D + 0.2·R + 0.1·C)` with default weights: supply gap, distance, unreliability and unconfirmed deliveries. See `app/Services/NeedScoreCalculator.php`.
+
+## Folder Architecture
+```
+app/
+├── Http/
+│   ├── Controllers/Api/   # Requests and responses
+│   ├── Middleware/        # Admin check
+│   └── Resources/         # JSON shape
+├── Models/                # Database models
+└── Services/              # Score calculation
+config/                    # Settings, including scoring
+database/                  # Migrations and seeders
+routes/                    # api.php and web.php
+docker/                    # Startup script
+public/                    # Built front end
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Testing
+Only Laravel's example tests exist so far (`php artisan test`). Project tests are not written yet.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Not Built Yet
+Delivery logging and confirmation, water point status updates, site creation and registration.
